@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="お客様メモ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>お客様メモ</title>
+<style>
+  :root {
+    --navy: #1f2f4d; --blue: #2f6db3; --sky: #eaf4fb; --line: #dfe6ee;
+    --gray: #6b7684; --red: #c2413b; --bg: #f6f9fc;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--navy);
+    font-family: -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+    font-size: 17px; -webkit-text-size-adjust: 100%; }
+  header { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--line);
+    padding: calc(env(safe-area-inset-top) + 10px) 16px 10px; }
+  header h1 { margin: 0; font-size: 20px; }
+  main { padding: 14px 14px calc(env(safe-area-inset-bottom) + 96px); max-width: 640px; margin: 0 auto; }
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; background: #fff;
+    border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  nav.tabs button { flex: 1; border: 0; background: none; padding: 10px 0 12px; font-size: 15px; color: var(--gray); }
+  nav.tabs button .ic { display: block; font-size: 22px; line-height: 1.2; }
+  nav.tabs button.on { color: var(--blue); font-weight: 700; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  label.f { display: block; font-size: 14px; color: var(--gray); margin: 12px 0 6px; }
+  input, textarea, select { width: 100%; font-size: 18px; padding: 12px; border: 1px solid #c9d4df;
+    border-radius: 10px; background: #fff; color: var(--navy); font-family: inherit; }
+  textarea { min-height: 84px; resize: vertical; }
+  input:focus, textarea:focus { outline: 2px solid var(--blue); border-color: transparent; }
+  button { font-family: inherit; }
+  .btn { display: block; width: 100%; padding: 14px; font-size: 18px; font-weight: 700; border-radius: 12px;
+    border: 0; background: var(--blue); color: #fff; margin-top: 14px; }
+  .btn.sub { background: var(--sky); color: var(--blue); }
+  .btn.danger { background: #fff; color: var(--red); border: 1px solid #e8c3c0; }
+  .btn:disabled { opacity: .45; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip { border: 1px solid #c9d4df; background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 16px; color: var(--navy); }
+  .small { font-size: 14px; color: var(--gray); }
+  .sugg { margin-top: 6px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+  .sugg button { display: flex; justify-content: space-between; width: 100%; text-align: left; border: 0;
+    border-bottom: 1px solid var(--line); background: #fff; padding: 12px; font-size: 17px; color: var(--navy); }
+  .sugg button:last-child { border-bottom: 0; }
+  .sugg button.new { color: var(--blue); font-weight: 700; }
+  .who { background: var(--sky); border-radius: 12px; padding: 12px; }
+  .who .nm { font-size: 22px; font-weight: 700; }
+  .lastmemo { font-size: 26px; font-weight: 700; margin-top: 6px; white-space: pre-wrap; word-break: break-word; }
+  .list .item { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px; margin-bottom: 8px; width: 100%; text-align: left; color: var(--navy); font-size: 17px; }
+  .list .item .main { flex: 1; min-width: 0; }
+  .list .item .nm { font-weight: 700; font-size: 18px; }
+  .list .item .meta { font-size: 14px; color: var(--gray); margin-top: 2px; }
+  .list .item .amt { font-size: 15px; color: var(--gray); white-space: nowrap; }
+  .stats { display: flex; gap: 8px; margin-top: 10px; }
+  .stats div { flex: 1; background: var(--bg); border-radius: 10px; padding: 8px; text-align: center; }
+  .stats b { display: block; font-size: 16px; white-space: nowrap; }
+  .stats span { font-size: 12px; color: var(--gray); }
+  .hist { width: 100%; border: 0; background: #fff; border-bottom: 1px solid var(--line); padding: 12px 4px;
+    text-align: left; display: block; color: var(--navy); font-size: 16px; }
+  .hist:last-child { border-bottom: 0; }
+  .hist .top { display: flex; justify-content: space-between; color: var(--gray); font-size: 14px; }
+  .hist .memo { margin-top: 4px; font-size: 18px; white-space: pre-wrap; word-break: break-word; }
+  .back { border: 0; background: none; color: var(--blue); font-size: 17px; padding: 4px 0 10px; }
+  .toast { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 76px); z-index: 20;
+    background: var(--navy); color: #fff; border-radius: 12px; padding: 12px 14px; display: flex; align-items: center;
+    justify-content: space-between; gap: 10px; font-size: 16px; max-width: 616px; margin: 0 auto; }
+  .toast button { border: 0; background: #fff; color: var(--navy); font-weight: 700; border-radius: 8px; padding: 8px 12px; font-size: 15px; white-space: nowrap; }
+  dialog { border: 0; border-radius: 16px; padding: 18px; width: min(92vw, 520px); color: var(--navy); }
+  dialog::backdrop { background: rgba(20, 30, 50, .45); }
+  .warn { background: #fff6e8; border: 1px solid #f0d6a8; border-radius: 12px; padding: 12px; font-size: 15px; }
+  .err { color: var(--red); font-size: 14px; white-space: pre-wrap; }
+  .seg { display: flex; background: var(--sky); border-radius: 10px; padding: 3px; gap: 3px; margin: 10px 0; }
+  .seg button { flex: 1; border: 0; background: none; padding: 8px 0; border-radius: 8px; font-size: 14px; color: var(--navy); }
+  .seg button.on { background: #fff; font-weight: 700; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header><h1 id="title">来店を記録</h1></header>
+<main id="view"></main>
+<nav class="tabs">
+  <button data-tab="record" class="on"><span class="ic">✎</span>記録</button>
+  <button data-tab="customers"><span class="ic">☰</span>お客様</button>
+  <button data-tab="settings"><span class="ic">⚙</span>データ</button>
+</nav>
+<input type="file" id="fileIn" accept=".csv,text/csv,text/plain" class="hidden">
+<dialog id="dlg"></dialog>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+'use strict';
+// ===== 保存（このiPhoneの中だけ。外部への送信は一切しない） =====
+const KEY = 'okyakusama-memo-v1';
+const KEY_BEFORE = 'okyakusama-memo-before-import';
+const empty = () => ({ customers: [], visits: [], seq: 0, lastExport: null, importedAt: null });
+let broken = false; // 保存データが読めないときは、上書きしないように保存を止める
+let db = load();
+function load() {
+  const raw = localStorage.getItem(KEY);
+  if (raw == null) return empty();
+  try { const d = JSON.parse(raw); if (d && Array.isArray(d.customers) && Array.isArray(d.visits)) return d; } catch (e) {}
+  broken = true; return empty();
+}
+function save() {
+  if (broken) { alert('保存データが読めない状態のため、上書きしないよう保存を止めています。'); return false; }
+  try { localStorage.setItem(KEY, JSON.stringify(db)); return true; }
+  catch (e) { alert('保存できませんでした。iPhoneの空き容量を確かめてください。'); return false; }
+}
+// 変更はこれを通す：保存に失敗したら、変更前に戻す（二重登録を防ぐ）
+function commit(change) {
+  const before = JSON.stringify(db);
+  change();
+  if (save()) return before;
+  db = JSON.parse(before); return null;
+}
+// 別の画面（タブ）で変更されたら読み直す
+window.addEventListener('storage', e => { if (e.key === KEY) { db = load(); render(); } });
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+const newId = () => (++db.seq).toString(36) + Math.random().toString(36).slice(2, 6);
+
+// ===== 小さな道具 =====
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nameKey = s => String(s || '').replace(/[\s　]+/g, ' ').trim();
+const searchKey = s => String(s || '').replace(/[\s　]+/g, '').toLowerCase()
+  .replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+const toHalf = s => String(s || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+const yen = n => n == null ? '—' : n.toLocaleString('ja-JP') + '円';
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const jpDate = s => { if (!s) return '—'; const [y, m, d] = s.split('-'); return `${y}/${+m}/${+d}`; };
+function parseAmount(v) {
+  const t = toHalf(v).replace(/[,，円\s]/g, '');
+  if (t === '') return { ok: true, value: null };
+  if (!/^-?\d+$/.test(t)) return { ok: false };
+  return { ok: true, value: parseInt(t, 10) };
+}
+function daysAgo(s) {
+  if (!s) return null;
+  const [y, m, d] = s.split('-').map(Number);
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  return Math.round((t - new Date(y, m - 1, d)) / 86400000);
+}
+
+// ===== 集計（来店回数・最終来店日・合計は来店記録から毎回計算） =====
+function visitsOf(cid) {
+  return db.visits.filter(v => v.cid === cid).sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n);
+}
+function summaries() {
+  const m = new Map(db.customers.map(c => [c.id, { c, count: 0, last: null, total: 0, lastN: -1, lastMemo: '', memoDate: null, memoN: -1 }]));
+  const newer = (d, n, d0, n0) => !d0 || d > d0 || (d === d0 && n > n0);
+  for (const v of db.visits) {
+    const s = m.get(v.cid); if (!s) continue;
+    s.count++; s.total += v.amount || 0;
+    if (newer(v.date, v.n, s.last, s.lastN)) { s.last = v.date; s.lastN = v.n; }
+    if (v.memo && newer(v.date, v.n, s.memoDate, s.memoN)) { s.lastMemo = v.memo; s.memoDate = v.date; s.memoN = v.n; }
+  }
+  return [...m.values()];
+}
+function summaryOf(cid) {
+  const vs = visitsOf(cid); const withMemo = vs.find(v => v.memo);
+  return { count: vs.length, last: vs[0]?.date || null, total: vs.reduce((a, v) => a + (v.amount || 0), 0),
+    lastMemo: withMemo ? withMemo.memo : '', lastMemoDate: withMemo ? withMemo.date : null, visits: vs };
+}
+function frequentAmounts() {
+  const cnt = new Map();
+  const recent = [...db.visits].sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n).slice(0, 300);
+  for (const v of recent) if (v.amount > 0) cnt.set(v.amount, (cnt.get(v.amount) || 0) + 1);
+  return [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(e => e[0]).sort((a, b) => a - b);
+}
+
+// ===== 元に戻す =====
+let toastTimer = null;
+function toast(msg, undoFn) {
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(msg)}</span>` + (undoFn ? '<button type="button">元に戻す</button>' : '');
+  t.classList.remove('hidden');
+  if (undoFn) t.querySelector('button').onclick = () => { undoFn(); hideToast(); };
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, undoFn ? 9000 : 2500);
+}
+function hideToast() { $('#toast').classList.add('hidden'); }
+function snapshot() { return JSON.stringify(db); }
+function restore(snap) {
+  const now = snapshot(); db = JSON.parse(snap);
+  if (!save()) db = JSON.parse(now);
+  render();
+}
+
+// ===== 画面の切り替え =====
+let state = { tab: 'record', cid: null, pickCid: null, query: '', sort: 'last' };
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; state.cid = null; render(); window.scrollTo(0, 0); });
+function render() {
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
+  if (broken) {
+    $('#title').textContent = 'お客様メモ';
+    $('#view').innerHTML = '<div class="warn">保存データが読めませんでした。データを守るため、記録や読み込みを止めています。アプリを閉じて開き直しても直らない場合は、相談してください。</div>';
+    return;
+  }
+  if (state.tab === 'record') renderRecord();
+  else if (state.tab === 'customers') state.cid ? renderDetail() : renderList();
+  else renderSettings();
+}
+
+// ----- 記録 -----
+// 来店日は自分で変えていなければ、いつも「今日」（日をまたいで開き直したときも）
+const newDraft = () => ({ who: '', date: today(), dateAuto: true, amount: '', memo: '' });
+let draft = newDraft();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && draft.dateAuto && draft.date !== today()) {
+    draft.date = today(); if (state.tab === 'record') render();
+  }
+});
+function renderRecord() {
+  $('#title').textContent = '来店を記録';
+  const c = db.customers.find(x => x.id === state.pickCid);
+  const s = c ? summaryOf(c.id) : null;
+  const amounts = frequentAmounts();
+  $('#view').innerHTML = `
+    <div class="card">
+      <label class="f" for="who">お客様</label>
+      ${c ? `
+        <div class="who">
+          <div class="row" style="justify-content:space-between">
+            <div class="nm">${esc(c.name)}</div>
+            <button type="button" class="chip" id="chg">変える</button>
+          </div>
+          <div class="small">来店 ${s.count}回 ・ 前回 ${jpDate(s.last)}${s.last ? `（${daysAgo(s.last)}日前）` : ''}</div>
+          ${s.lastMemo ? `<div class="small" style="margin-top:8px">前回のメモ${s.lastMemoDate && s.lastMemoDate !== s.last ? `（${jpDate(s.lastMemoDate)}）` : ''}</div><div class="lastmemo">${esc(s.lastMemo)}</div>` : '<div class="small" style="margin-top:8px">メモはまだありません</div>'}
+        </div>` : `
+        <input id="who" type="search" placeholder="名前で探す" autocomplete="off" value="${esc(draft.who)}">
+        <div id="sugg"></div>`}
+      <label class="f" for="date">来店日</label>
+      <input id="date" type="date" value="${esc(draft.date)}">
+      <label class="f" for="amt">金額</label>
+      <input id="amt" inputmode="numeric" placeholder="例：3500" value="${esc(draft.amount)}">
+      ${amounts.length ? `<div class="chips">${amounts.map(a => `<button type="button" class="chip" data-amt="${a}">${a.toLocaleString('ja-JP')}</button>`).join('')}</div>` : ''}
+      <label class="f" for="memo">メモ</label>
+      <textarea id="memo" placeholder="例：全体8">${esc(draft.memo)}</textarea>
+      ${s && s.lastMemo ? '<button type="button" class="chip" id="same" style="margin-top:8px">前回のメモを入れる</button>' : ''}
+      <button type="button" class="btn" id="saveV" ${c ? '' : 'disabled'}>記録する</button>
+    </div>
+    ${db.customers.length === 0 ? '<div class="warn">まだデータがありません。下の「データ」から、今のアプリのCSVを読み込めます。</div>' : ''}`;
+  const keep = () => { draft.date = $('#date').value; draft.amount = $('#amt').value; draft.memo = $('#memo').value; };
+  ['#date', '#amt', '#memo'].forEach(id => $(id).addEventListener('input', keep));
+  $('#date').addEventListener('change', () => { keep(); draft.dateAuto = draft.date === today(); });
+  document.querySelectorAll('[data-amt]').forEach(b => b.onclick = () => { $('#amt').value = b.dataset.amt; keep(); });
+  if ($('#same')) $('#same').onclick = () => { $('#memo').value = s.lastMemo; keep(); };
+  if ($('#chg')) $('#chg').onclick = () => { state.pickCid = null; draft.who = ''; render(); setTimeout(() => $('#who')?.focus(), 50); };
+  if ($('#who')) {
+    const who = $('#who');
+    const upd = () => { draft.who = who.value; renderSugg(who.value); };
+    who.addEventListener('input', upd); upd();
+  }
+  $('#saveV').onclick = () => {
+    keep();
+    const a = parseAmount(draft.amount);
+    if (!a.ok) { alert('金額は数字で入れてください。'); return; }
+    if (!draft.date) { alert('来店日を入れてください。'); return; }
+    const before = commit(() => {
+      db.visits.push({ id: newId(), n: db.seq, cid: c.id, date: draft.date, amount: a.value, memo: draft.memo.trim() });
+    });
+    if (!before) return;
+    const nm = c.name;
+    state.pickCid = null; draft = newDraft();
+    render(); window.scrollTo(0, 0);
+    toast(`${nm}さんの来店を記録しました`, () => restore(before));
+  };
+}
+function renderSugg(q) {
+  const box = $('#sugg'); const k = searchKey(q);
+  if (!k) { box.innerHTML = ''; return; }
+  const sums = summaries();
+  const hits = sums.filter(s => searchKey(s.c.name).includes(k))
+    .sort((a, b) => (b.last || '').localeCompare(a.last || '')).slice(0, 8);
+  const exact = sums.some(s => nameKey(s.c.name) === nameKey(q));
+  box.innerHTML = `<div class="sugg">${hits.map(s => `<button type="button" data-cid="${s.c.id}"><span>${esc(s.c.name)}</span><span class="small">${s.count}回・${jpDate(s.last)}</span></button>`).join('')}
+    ${exact ? '' : `<button type="button" class="new" id="newC">＋「${esc(nameKey(q))}」さんを新しく登録</button>`}</div>`;
+  box.querySelectorAll('[data-cid]').forEach(b => b.onclick = () => { state.pickCid = b.dataset.cid; render(); });
+  if ($('#newC')) $('#newC').onclick = () => {
+    let c;
+    if (!commit(() => { c = { id: newId(), name: nameKey(q), createdAt: today() }; db.customers.push(c); })) return;
+    state.pickCid = c.id; render();
+  };
+}
+
+// ----- お客様一覧 -----
+function renderList() {
+  $('#title').textContent = `お客様（${db.customers.length}人）`;
+  $('#view').innerHTML = `
+    <input id="q" type="search" placeholder="名前で探す" value="${esc(state.query)}" autocomplete="off">
+    <div class="seg">
+      <button type="button" data-sort="last">最近来た順</button>
+      <button type="button" data-sort="count">来店回数順</button>
+      <button type="button" data-sort="name">名前順</button>
+    </div>
+    <div class="list" id="items"></div>`;
+  document.querySelectorAll('[data-sort]').forEach(b => {
+    b.classList.toggle('on', b.dataset.sort === state.sort);
+    b.onclick = () => { state.sort = b.dataset.sort; renderList(); };
+  });
+  const draw = () => {
+    const k = searchKey(state.query);
+    let rows = summaries().filter(s => !k || searchKey(s.c.name).includes(k));
+    if (state.sort === 'last') rows.sort((a, b) => (b.last || '').localeCompare(a.last || ''));
+    else if (state.sort === 'count') rows.sort((a, b) => b.count - a.count);
+    else rows.sort((a, b) => a.c.name.localeCompare(b.c.name, 'ja'));
+    $('#items').innerHTML = rows.map(s => `
+      <button type="button" class="item" data-cid="${s.c.id}">
+        <div class="main"><div class="nm">${esc(s.c.name)}</div>
+          <div class="meta">最終 ${jpDate(s.last)} ・ ${s.count}回${s.lastMemo ? ' ・ ' + esc(s.lastMemo.slice(0, 14)) : ''}</div></div>
+        <div class="amt">${yen(s.total)}</div>
+      </button>`).join('') || '<p class="small">見つかりません</p>';
+    document.querySelectorAll('#items [data-cid]').forEach(b => b.onclick = () => { state.cid = b.dataset.cid; render(); window.scrollTo(0, 0); });
+  };
+  $('#q').addEventListener('input', e => { state.query = e.target.value; draw(); });
+  draw();
+}
+
+// ----- お客様の詳細 -----
+function renderDetail() {
+  const c = db.customers.find(x => x.id === state.cid);
+  if (!c) { state.cid = null; return renderList(); }
+  const s = summaryOf(c.id);
+  $('#title').textContent = c.name;
+  $('#view').innerHTML = `
+    <button type="button" class="back" id="back">‹ お客様一覧</button>
+    <div class="card">
+      <div class="small">前回のメモ${s.lastMemoDate ? `（${jpDate(s.lastMemoDate)}）` : ''}</div>
+      <div class="lastmemo">${s.lastMemo ? esc(s.lastMemo) : '<span class="small">なし</span>'}</div>
+      <div class="stats">
+        <div><b>${s.count}回</b><span>来店回数</span></div>
+        <div><b>${jpDate(s.last)}</b><span>最終来店日</span></div>
+        <div><b>${yen(s.total)}</b><span>合計</span></div>
+      </div>
+      <button type="button" class="btn" id="rec">この人の来店を記録</button>
+    </div>
+    <div class="card">
+      <div class="small" style="margin-bottom:4px">来店の履歴（押すと直せます）</div>
+      ${s.visits.map(v => `<button type="button" class="hist" data-vid="${v.id}">
+          <div class="top"><span>${jpDate(v.date)}</span><span>${yen(v.amount)}</span></div>
+          <div class="memo">${v.memo ? esc(v.memo) : '<span class="small">メモなし</span>'}</div></button>`).join('') || '<p class="small">まだ来店記録がありません</p>'}
+    </div>
+    <button type="button" class="btn sub" id="ren">名前を直す</button>
+    <button type="button" class="btn danger" id="delC">このお客様を消す</button>`;
+  $('#back').onclick = () => { state.cid = null; render(); };
+  $('#rec').onclick = () => { state.pickCid = c.id; state.tab = 'record'; state.cid = null; draft = newDraft(); render(); window.scrollTo(0, 0); };
+  $('#ren').onclick = () => {
+    const nn = prompt('新しい名前', c.name); if (nn == null) return;
+    const k = nameKey(nn); if (!k) return;
+    if (db.customers.some(x => x.id !== c.id && nameKey(x.name) === k) && !confirm(`「${k}」さんは他にもいます。同じ名前にしますか？`)) return;
+    const before = commit(() => { c.name = k; }); if (!before) return;
+    render(); toast('名前を直しました', () => restore(before));
+  };
+  $('#delC').onclick = () => {
+    if (!confirm(`${c.name}さんと、来店記録${s.count}件を消します。よろしいですか？`)) return;
+    const before = commit(() => { db.customers = db.customers.filter(x => x.id !== c.id); db.visits = db.visits.filter(v => v.cid !== c.id); });
+    if (!before) return;
+    state.cid = null; render(); toast(`${c.name}さんを消しました`, () => restore(before));
+  };
+  document.querySelectorAll('[data-vid]').forEach(b => b.onclick = () => editVisit(b.dataset.vid));
+}
+function editVisit(vid) {
+  const v = db.visits.find(x => x.id === vid); if (!v) return;
+  const d = $('#dlg');
+  d.innerHTML = `<h3 style="margin:0 0 4px">来店記録を直す</h3>
+    <label class="f">来店日</label><input id="eDate" type="date" value="${esc(v.date)}">
+    <label class="f">金額</label><input id="eAmt" inputmode="numeric" value="${v.amount == null ? '' : v.amount}">
+    <label class="f">メモ</label><textarea id="eMemo">${esc(v.memo)}</textarea>
+    <button type="button" class="btn" id="eSave">保存</button>
+    <button type="button" class="btn sub" id="eCancel">やめる</button>
+    <button type="button" class="btn danger" id="eDel">この記録を消す</button>`;
+  d.showModal();
+  $('#eCancel').onclick = () => d.close();
+  $('#eSave').onclick = () => {
+    const a = parseAmount($('#eAmt').value);
+    if (!a.ok) { alert('金額は数字で入れてください。'); return; }
+    if (!$('#eDate').value) { alert('来店日を入れてください。'); return; }
+    const nd = $('#eDate').value, nm = $('#eMemo').value.trim();
+    const before = commit(() => { const t = db.visits.find(x => x.id === vid); t.date = nd; t.amount = a.value; t.memo = nm; });
+    if (!before) return;
+    d.close(); render(); toast('直しました', () => restore(before));
+  };
+  $('#eDel').onclick = () => {
+    const before = commit(() => { db.visits = db.visits.filter(x => x.id !== vid); });
+    if (!before) return;
+    d.close(); render();
+    toast('記録を消しました', () => restore(before));
+  };
+}
+
+// ----- データ（CSVの読み込み・書き出し） -----
+function renderSettings() {
+  $('#title').textContent = 'データ';
+  const ago = daysAgo(db.lastExport);
+  const hasBefore = !!localStorage.getItem(KEY_BEFORE);
+  $('#view').innerHTML = `
+    <div class="card">
+      <div><b>${db.customers.length}人</b>・来店記録 <b>${db.visits.length}件</b></div>
+      <div class="small" style="margin-top:4px">お客様の情報は、このiPhoneの中だけに保存されています。インターネットには送っていません。</div>
+    </div>
+    <div class="card">
+      <b>控えを作る（CSVで書き出し）</b>
+      <div class="small" style="margin-top:4px">最後の書き出し：${db.lastExport ? `${jpDate(db.lastExport)}（${ago}日前）` : 'まだありません'}</div>
+      ${db.visits.length && (ago == null || ago >= 14) ? '<div class="warn" style="margin-top:8px">データが消えたときのために、ときどき控えを作ってください。<br>出てきた画面で「<b>"ファイル"に保存</b>」→「<b>このiPhone内</b>」を選びます。</div>' : ''}
+      <button type="button" class="btn" id="exp" ${db.customers.length ? '' : 'disabled'}>CSVで書き出す</button>
+    </div>
+    <div class="card">
+      <b>CSVを読み込む</b>
+      <div class="small" style="margin-top:4px">今までのアプリのCSV、またはこのアプリで書き出したCSVを読み込めます。<b>今のデータは全部入れ替わります。</b></div>
+      <button type="button" class="btn sub" id="imp">CSVファイルを選ぶ</button>
+      ${hasBefore ? '<button type="button" class="btn sub" id="undoImp">読み込む前のデータに戻す</button>' : ''}
+      <div id="impResult"></div>
+    </div>
+    <p class="small">お客様メモ ・ 1.0</p>`;
+  if ($('#exp')) $('#exp').onclick = exportCsv;
+  $('#imp').onclick = () => { $('#fileIn').value = ''; $('#fileIn').click(); };
+  if ($('#undoImp')) $('#undoImp').onclick = () => {
+    if (!confirm('CSVを読み込む前のデータに戻します。読み込んだあとに記録した分は消えます。よろしいですか？')) return;
+    let prev;
+    try { prev = JSON.parse(localStorage.getItem(KEY_BEFORE)); } catch (e) { prev = null; }
+    if (!prev || !Array.isArray(prev.customers)) { alert('読み込む前の控えが読めませんでした。'); return; }
+    const now = snapshot(); db = prev;
+    if (!save()) { db = JSON.parse(now); return; }
+    localStorage.removeItem(KEY_BEFORE); state.pickCid = null; state.cid = null;
+    render(); toast('読み込む前に戻しました');
+  };
+}
+
+function parseCsv(text) {
+  text = text.replace(/^﻿/, '');
+  const rows = []; let row = [], f = '', q = false, line = 1, rowLine = 1;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; }
+      else { if (ch === '\n') line++; f += ch; }
+    } else if (ch === '"' && f === '') q = true;
+    else if (ch === ',') { row.push(f); f = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(f); f = ''; if (row.some(x => x !== '')) rows.push({ cells: row, line: rowLine });
+      row = []; line++; rowLine = line;
+    } else f += ch;
+  }
+  row.push(f); if (row.some(x => x !== '')) rows.push({ cells: row, line: rowLine });
+  return { rows, unclosed: q, unclosedLine: rowLine };
+}
+function parseDate(s) {
+  const t = toHalf(s).trim(); let m;
+  if ((m = t.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日/)) || (m = t.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/))) {
+    const y = +m[1], mo = +m[2], d = +m[3];
+    const dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d) return `${y}-${pad(mo)}-${pad(d)}`;
+  }
+  return null;
+}
+function buildFromCsv(text) {
+  const { rows, unclosed, unclosedLine } = parseCsv(text);
+  if (unclosed) return { error: `${unclosedLine}行目から先の形が崩れています（" が閉じていません）。読み込みを止めました。` };
+  if (!rows.length) return { error: 'ファイルが空です。' };
+  const head = rows[0].cells.map(h => h.trim());
+  let col;
+  if (head.includes('来店者')) col = { date: head.indexOf('開始時間'), name: head.indexOf('来店者'), amount: head.indexOf('使ったお金'), memo: head.indexOf('メモ'), id: -1 };
+  else if (head.includes('名前')) col = { date: head.indexOf('来店日'), name: head.indexOf('名前'), amount: head.indexOf('金額'), memo: head.indexOf('メモ'), id: head.indexOf('お客様番号') };
+  else return { error: '列の名前がわかりません。1行目に「来店者」か「名前」の列が必要です。' };
+  if (col.date < 0 || col.name < 0) return { error: '日付か名前の列が見つかりません。' };
+  if (rows.length < 2) return { error: 'データの行がありません。読み込みを止めました。' };
+  const d = empty(); const byKey = new Map(); const errors = [];
+  for (const r of rows.slice(1)) {
+    const c = r.cells; const name = nameKey(c[col.name]);
+    if (c.length !== head.length) { errors.push(`${r.line}行目：列の数が合いません`); continue; }
+    if (!name) { errors.push(`${r.line}行目：名前がありません`); continue; }
+    const rawDate = (c[col.date] || '').trim();
+    const date = rawDate ? parseDate(rawDate) : null;
+    if (rawDate && !date) { errors.push(`${r.line}行目：日付が読めません（${rawDate}）`); continue; }
+    const a = parseAmount(col.amount >= 0 ? c[col.amount] : '');
+    if (!a.ok) { errors.push(`${r.line}行目：金額が読めません（${c[col.amount]}）`); continue; }
+    // お客様番号があれば同姓同名でも別の人として扱う。なければ名前で見分ける
+    const key = col.id >= 0 && (c[col.id] || '').trim() ? 'id:' + c[col.id].trim() : 'name:' + name;
+    let cust = byKey.get(key);
+    if (!cust) { cust = { id: (++d.seq).toString(36) + 'i', name, createdAt: date || today() }; byKey.set(key, cust); d.customers.push(cust); }
+    if (date) d.visits.push({ id: (++d.seq).toString(36) + 'v', n: 0, cid: cust.id, date, amount: a.value, memo: col.memo >= 0 ? (c[col.memo] || '').trim() : '' });
+  }
+  // ファイルは新しい順に並ぶので、同じ日の並び順を保つため番号を振る
+  const total = d.visits.length; d.visits.forEach((v, i) => { v.n = total - i; });
+  d.seq += 1;
+  return { data: d, errors };
+}
+$('#fileIn').addEventListener('change', async e => {
+  const file = e.target.files[0]; if (!file) return;
+  let text;
+  try { text = await file.text(); } catch (err) { alert('ファイルを読めませんでした。'); return; }
+  const box = $('#impResult');
+  if (text.includes('�')) { box.innerHTML = '<p class="err">文字化けしています。UTF-8のCSVを選んでください。</p>'; return; }
+  const r = buildFromCsv(text);
+  if (r.error) { box.innerHTML = `<p class="err">${esc(r.error)}</p>`; return; }
+  if (r.errors.length) {
+    box.innerHTML = `<p class="err">読めない行が${r.errors.length}件あったので、読み込みを止めました（今のデータはそのままです）。\n${esc(r.errors.slice(0, 8).join('\n'))}${r.errors.length > 8 ? '\nほか' : ''}</p>`;
+    return;
+  }
+  const dates = r.data.visits.map(v => v.date).sort();
+  const sum = r.data.visits.reduce((a, v) => a + (v.amount || 0), 0);
+  box.innerHTML = `<div class="warn" style="margin-top:12px">
+      <b>${esc(file.name)}</b><br>
+      お客様 <b>${r.data.customers.length}人</b> ・ 来店記録 <b>${r.data.visits.length}件</b><br>
+      期間 ${jpDate(dates[0])} 〜 ${jpDate(dates[dates.length - 1])}<br>
+      金額の合計 ${yen(sum)}
+      <div style="margin-top:8px">今のデータ（${db.customers.length}人・${db.visits.length}件）は、これに入れ替わります。</div>
+    </div>
+    <button type="button" class="btn" id="doImp">入れ替えて読み込む</button>
+    <button type="button" class="btn sub" id="noImp">やめる</button>`;
+  $('#noImp').onclick = () => { box.innerHTML = ''; };
+  $('#doImp').onclick = () => {
+    const now = snapshot();
+    const prevBefore = localStorage.getItem(KEY_BEFORE);
+    if (db.customers.length) {
+      try { localStorage.setItem(KEY_BEFORE, now); }
+      catch (err) { if (!confirm('読み込む前の控えを残せません（容量不足）。このまま入れ替えますか？')) return; }
+    }
+    r.data.lastExport = db.lastExport; r.data.importedAt = today();
+    db = r.data;
+    if (!save()) {
+      db = JSON.parse(now);
+      try { if (prevBefore == null) localStorage.removeItem(KEY_BEFORE); else localStorage.setItem(KEY_BEFORE, prevBefore); } catch (err) {}
+      return;
+    }
+    state = { tab: 'customers', cid: null, pickCid: null, query: '', sort: 'last' };
+    render(); toast(`${db.customers.length}人・${db.visits.length}件を読み込みました`);
+  };
+});
+
+const csvCell = s => '"' + String(s ?? '').replace(/"/g, '""') + '"';
+function csvText() {
+  const names = new Map(db.customers.map(c => [c.id, c.name]));
+  const lines = ['来店日,名前,金額,メモ,お客様番号'];
+  const vs = [...db.visits].sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n);
+  for (const v of vs) if (names.has(v.cid)) lines.push([v.date, names.get(v.cid), v.amount ?? '', v.memo, v.cid].map(csvCell).join(','));
+  const used = new Set(db.visits.map(v => v.cid));
+  for (const c of db.customers) if (!used.has(c.id)) lines.push(['', c.name, '', '', c.id].map(csvCell).join(','));
+  return '﻿' + lines.join('\r\n') + '\r\n';
+}
+async function exportCsv() {
+  const text = csvText();
+  const fname = `お客様メモ_${today().replace(/-/g, '')}.csv`;
+  const file = new File([text], fname, { type: 'text/csv' });
+  const done = () => {
+    if (!confirm('ファイルを保存できましたか？\n（「ファイル」アプリの「このiPhone内」に入っていればOKです）')) return;
+    commit(() => { db.lastExport = today(); }); render(); toast('控えの日付を記録しました');
+  };
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: fname }); done(); }
+    catch (err) { if (err.name !== 'AbortError') alert('書き出せませんでした：' + err.message); }
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000); setTimeout(done, 800);
+}
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+render();
+</script>
+</body>
+</html>
