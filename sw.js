@@ -1,6 +1,6 @@
 // 画面の部分だけを保存して、電波がなくても開けるようにする。お客様のデータは扱わない。
 const PREFIX = 'okyakusama-memo-';
-const CACHE = PREFIX + '1.1';
+const CACHE = PREFIX + '1.2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
